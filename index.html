@@ -65,7 +65,8 @@ header,main{max-width:1720px}
 .app-grid,.below{grid-template-columns:minmax(0,1fr) 390px;gap:24px}
 .app-grid>*,.below>*,.side>*,.catalog-meta,.brand,.stage-title{min-width:0}
 .stage-card{position:static}
-.viewbox{max-height:none;overflow:auto;overscroll-behavior:contain}
+.viewbox{max-height:none;overflow:hidden;overscroll-behavior:auto}
+.viewbox.zoomed{max-height:70vh;max-height:70svh;overflow:auto;overscroll-behavior:contain;scrollbar-width:auto}
 .room-svg{width:100%;height:auto;min-width:0;max-height:none}
 .viewbox.zoomed .room-svg{width:145%;max-height:none}
 .stage-head{padding:16px 20px;flex-wrap:wrap}
@@ -124,9 +125,8 @@ header,main{max-width:1720px}
 @media(max-width:760px){
  header{flex-wrap:wrap;gap:12px}
  main{padding-left:12px;padding-right:12px}
- .viewbox{max-height:70vh;max-height:70svh;scrollbar-width:auto}
- .room-svg{min-width:520px;max-height:none}
- .viewbox.zoomed .room-svg{min-width:760px}
+ .viewbox,.room-svg{max-height:none;min-width:0}
+ .viewbox.zoomed .room-svg{width:180%;min-width:520px}
  .stage-title{font-size:22px}
  .stage-head{padding:14px 16px;gap:10px}
  .stage-tools{gap:6px}
@@ -186,7 +186,7 @@ header,main{max-width:1720px}
 .room-focus-tools:empty{display:none}
 .room-focus-tools button{flex-shrink:0;min-height:42px;padding:6px 12px;font-size:15px;background:#fffaf0;border-color:#dac9a6}
 .room-focus-tools button[aria-pressed=true]{background:#795222;border-color:#795222;color:white;font-weight:600}
-.room-pan-hint{display:none;font-size:14px;background:#e9eee4;padding:9px 16px;color:#455b44}
+.room-pan-hint{display:block;font-size:14px;background:#e9eee4;padding:9px 16px;color:#455b44}
 .current-tool-ring{fill:#e5a22e16;stroke:#9b540c;stroke-width:4.5}
 .current-tool-leader{fill:none;stroke:#9b540c;stroke-width:2.5}
 .current-tool-label rect{fill:#714718;stroke:#fffdf5;stroke-width:3}
@@ -196,7 +196,8 @@ header,main{max-width:1720px}
 .tool-location{stroke:#9b815a;stroke-width:2;opacity:.55}
 .tool-highlight{filter:drop-shadow(0 0 6px #ffcc65)}
 .tool-highlight>.prop-label{visibility:hidden}
-@media(max-width:760px){.room-focus{padding:14px 16px}.room-pan-hint{display:block}#roomFocusTitle{font-size:24px}}
+@media(max-width:760px){.room-focus{padding:14px 16px}#roomFocusTitle{font-size:24px}}
+@media(max-width:520px){.current-tool-name{font-size:40px}.room-focus{padding:12px}.room-focus-meta{margin-top:5px}}
 @media print{.room-focus-tools,#locateTool,.room-pan-hint{display:none}}
 
 </style>
@@ -219,9 +220,9 @@ header,main{max-width:1720px}
   <div class="room-focus" id="roomFocus">
    <div aria-live="polite" aria-atomic="true"><div class="room-focus-heading"><span class="room-focus-kicker">注目する道具</span><strong id="roomFocusTitle"></strong><span id="roomFocusActor"></span></div><p id="roomFocusAction"></p><p id="roomFocusRoute"></p></div>
    <div id="roomFocusTools" class="room-focus-tools" role="group" aria-label="図で注目する道具"></div>
-   <div class="room-focus-meta"><span id="roomFocusState"></span><button id="locateTool" class="small">道具の位置へ</button></div>
+   <div class="room-focus-meta"><span id="roomFocusState"></span><button id="locateTool" class="small" hidden>道具の位置へ</button></div>
   </div>
-  <p class="room-pan-hint">図は左右・上下にスクロールできます</p>
+  <p class="room-pan-hint" id="roomPanHint" hidden>拡大中：図をスクロールして確認できます</p>
   <div class="viewbox" id="viewbox"><svg class="room-svg" id="room" viewBox="0 0 1000 860" role="img" aria-labelledby="roomTitle roomDescription">
    <title id="roomTitle">表千家の花月を学ぶ八畳の茶室模式図</title><desc id="roomDescription">講座に応じた人物と茶碗・茶道具が学習段階に合わせて移動します。座標、動線、畳割りは正式な所作を示すものではありません。</desc>
    <defs>
@@ -2021,6 +2022,7 @@ function updateRoomFocus(){
   const button=document.createElement('button');button.textContent=motionName(tool.id);button.dataset.roomTool=tool.id;button.setAttribute('aria-pressed',String(tool.id===selectedTool));
   button.addEventListener('click',()=>{setPlaying(false);selectedTool=tool.id;updateRoomFocus();drawToolRoute();paintScene(renderScene);centerRoomTool();});$('roomFocusTools').appendChild(button);
  }
+ $('locateTool').hidden=!$('viewbox').classList.contains('zoomed');
  $('locateTool').disabled=!item||!roomToolPosition(renderScene,item.id)&&!roomToolPosition(step.scene,item.id);
 }
 function prepareRoomTools(){
@@ -2047,7 +2049,7 @@ function drawToolRoute(){
  const ring=svg('circle',{r:44,class:'current-tool-ring','vector-effect':'non-scaling-stroke'},group);
  const icon=diagramTool(item.id,item.to||item.from,0,0,1,group);
  const leader=svg('path',{class:'current-tool-leader','vector-effect':'non-scaling-stroke'},group);
- const label=svg('g',{class:'current-tool-label'},group),name=motionName(item.id),width=Math.max(152,name.length*30+60);
+ const label=svg('g',{class:'current-tool-label'},group),name=motionName(item.id),width=Math.max(156,name.length*40+56);
  svg('rect',{x:-width/2,y:-27,width,height:54,rx:12},label);
  diagramText(name,0,11,'current-tool-name',label);
  roomToolMarker={group,halo,ring,icon,leader,label,width};paintRoomToolFocus(steps[index].scene);
@@ -2069,7 +2071,16 @@ function paintRoomToolFocus(scene){
  roomToolMarker.label.setAttribute('transform',`translate(${x},${Math.min(815,y)})`);
  roomToolMarker.leader.setAttribute('d',`M${p.x} ${p.y+(p.y<125?44:-44)}L${x} ${y+(p.y<125?-27:27)}`);
 }
+function setRoomZoom(on){
+ const box=$('viewbox');box.classList.toggle('zoomed',on);
+ $('zoom').setAttribute('aria-pressed',String(on));text('zoom',on?'全体を表示':'拡大');
+ $('roomPanHint').hidden=!on;$('locateTool').hidden=!on;
+ // Reset both axes immediately, so a fitted room never retains its enlarged offset.
+ if(!on){box.scrollLeft=0;box.scrollTop=0;}
+ else requestAnimationFrame(centerRoomTool);
+}
 function centerRoomTool(){
+ if(!$('viewbox').classList.contains('zoomed'))return;
  const p=roomToolPosition(renderScene,selectedTool)||roomToolPosition(steps[index]?.scene,selectedTool);
  if(!p)return;const box=$('viewbox'),room=$('room');
  if(box.scrollWidth<=box.clientWidth&&box.scrollHeight<=box.clientHeight)return;
@@ -2078,7 +2089,7 @@ function centerRoomTool(){
  box.scrollTop=Math.max(0,p.y/860*height-box.clientHeight*.55);
 }
 function keepRoomToolVisible(scene){
- const box=$('viewbox');if(box.scrollWidth<=box.clientWidth&&box.scrollHeight<=box.clientHeight)return;
+ const box=$('viewbox');if(!box.classList.contains('zoomed')||box.scrollWidth<=box.clientWidth&&box.scrollHeight<=box.clientHeight)return;
  const p=roomToolPosition(scene,selectedTool);if(!p)return;
  const rect=$('room').getBoundingClientRect(),x=p.x/1000*rect.width,y=p.y/860*rect.height,margin=75;
  if(x<box.scrollLeft+margin)box.scrollLeft=Math.max(0,x-margin);
@@ -2336,10 +2347,10 @@ $("speed").addEventListener("change",e=>rate=Math.max(.25,Math.min(5,Number(e.ta
 $("showPaths").addEventListener("change",()=>$("routes").style.display=$("showPaths").checked?"":"none");
 $('locateTool').addEventListener('click',centerRoomTool);
 window.addEventListener('resize',()=>requestAnimationFrame(centerRoomTool));
-$("zoom").addEventListener("click",()=>{const on=$("viewbox").classList.toggle("zoomed");$("zoom").setAttribute("aria-pressed",on?"true":"false");text("zoom",on?"縮小":"拡大");requestAnimationFrame(centerRoomTool);});
+$("zoom").addEventListener("click",()=>setRoomZoom(!$("viewbox").classList.contains("zoomed")));
 $("fullscreen").addEventListener("click",async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else if($("stageCard").requestFullscreen)await $("stageCard").requestFullscreen();else throw Error("unsupported");}
- catch(e){$("viewbox").classList.toggle("zoomed");toast("この端末では全画面の代わりに拡大表示を使います。");}
+ catch(e){setRoomZoom(!$("viewbox").classList.contains("zoomed"));toast($("viewbox").classList.contains("zoomed")?"この端末では全画面の代わりに拡大表示を使います。":"茶室全体の表示に戻しました。");}
 });
 $("showSources").addEventListener("click",()=>{$("sourceDetails").open=true;$("sourceDetails").scrollIntoView({behavior:reducedMotion?"auto":"smooth",block:"start"});});
 $("showHelp").addEventListener("click",()=>{setPlaying(false);if($("helpDialog").showModal)$("helpDialog").showModal();else $("helpDialog").setAttribute("open","");});
