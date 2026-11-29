@@ -116,6 +116,10 @@ header,main{max-width:1720px}
 .tool-route-text{font-size:24px}
 /* The long floor note is duplicated below the diagram, so keep it subordinate. */
 #room>text:last-child{font-size:15px}
+/* Fit the normal desktop diagram without changing mobile, zoom or fullscreen. */
+@media screen and (min-width:761px){
+ .stage-card:not(:fullscreen) .viewbox:not(.zoomed) .room-svg{max-width:min(680px,calc(60vh * 1000 / 860));margin-inline:auto}
+}
 @media(max-width:1200px){
  .app-grid,.below{grid-template-columns:minmax(0,1fr);gap:18px}
  .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -138,10 +142,21 @@ header,main{max-width:1720px}
  .kicker{font-size:12px;letter-spacing:.08em}
  .summary-top{align-items:flex-start;flex-wrap:wrap}
  .summary-badge{max-width:none}
- .category-btn{padding:8px 10px;gap:7px}
- .lesson-card{padding:13px;min-height:190px}
- .lesson-card strong{font-size:26px}
- .lesson-sub,.lesson-tag,.lesson-bottom small{font-size:14px}
+ .category-tabs{gap:0 16px;margin-bottom:14px}
+ .category-tabs .category-btn{min-height:44px;padding:9px 0;gap:6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;color:var(--muted);font-size:14px}
+ .category-tabs .category-btn.chosen{border-bottom:2px solid var(--green);color:var(--green);font-weight:600}
+ .category-tabs .category-btn small,.category-tabs .category-btn.chosen small{padding:0;border-radius:0;background:transparent;color:inherit;font-size:12px}
+ .category-description{align-items:flex-start;font-size:13px}
+ #resultCount{flex-shrink:0}
+ .course-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ .course-grid .lesson-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:4px;min-height:0;padding:13px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+ .course-grid .lesson-card.selected{border-bottom-color:var(--green);color:var(--green)}
+ .course-grid .lesson-card strong{grid-column:1;grid-row:1;margin:0;font-size:22px;letter-spacing:.03em}
+ .course-grid .lesson-tag{display:none}
+ .course-grid .lesson-sub{grid-column:1/-1;grid-row:2;font-size:14px;line-height:1.65}
+ .course-grid .lesson-bottom{grid-column:2;grid-row:1;width:auto;gap:8px;padding:0;margin:0}
+ .course-grid .lesson-bottom small{font-size:12px;white-space:nowrap}
+ .category-tabs .category-btn:hover:not(:disabled),.course-grid .lesson-card:hover:not(:disabled){background:transparent;border-bottom-color:var(--green)}
  .section-line{flex-wrap:wrap}
  .chapter{min-width:88px;font-size:15px}
 }
@@ -196,8 +211,8 @@ header,main{max-width:1720px}
 .tool-location{stroke:#9b815a;stroke-width:2;opacity:.55}
 .tool-highlight{filter:drop-shadow(0 0 6px #ffcc65)}
 .tool-highlight>.prop-label{visibility:hidden}
-@media(max-width:760px){.room-focus{padding:14px 16px}#roomFocusTitle{font-size:24px}}
-@media(max-width:520px){.current-tool-name{font-size:40px}.room-focus{padding:12px}.room-focus-meta{margin-top:5px}}
+@media(max-width:760px){.room-focus{display:none}}
+@media(max-width:520px){.current-tool-name{font-size:40px}}
 @media print{.room-focus-tools,#locateTool,.room-pan-hint{display:none}}
 
 </style>
